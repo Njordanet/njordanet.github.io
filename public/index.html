@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>njorda.net home</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <script>(function(){const t=localStorage.getItem('njorda_theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="/njorda.css?v=8">
+  <link rel="alternate" type="application/rss+xml" title="Njorda's Notebook RSS" href="/blog/rss.xml">
+  <script src="/site.js?v=7" defer></script>
+</head>
+<body>
+
+  <div class="page">
+
+    <!-- Header -->
+    <div class="box">
+      <div class="box-header">
+        <button id="themeToggle" class="theme-toggle-btn" aria-label="Toggle theme" title="Toggle theme">🌙</button>
+        <div class="header-title flicker">njorda.net</div>
+        <div class="tagline">
+          <i>system.online // personal.log initialized</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav>
+      <a href="/index.html" class="active">home</a>
+      <a href="/about.html">about</a>
+      <a href="/tech.html">tech</a>
+      <a href="/gallery.html">gallery</a>
+      <a href="/plex.html">plex</a>
+      <a href="/blog">blog</a>
+      <a href="https://bsky.app/profile/njorda.net" target="_blank">bluesky ↗</a>
+      <a href="https://www.linkedin.com/in/jordannicholas" target="_blank">linkedin ↗</a>
+    </nav>
+
+    <!-- Quote Section -->
+    <div class="box quote-box">
+      <div class="quote-content">
+        <span class="quote-badge">quote</span>
+        <blockquote class="quote-text">
+          &ldquo;looking at the world, I don’t know if I should be scared for my life or bored senseless&rdquo;
+        </blockquote>
+      </div>
+    </div>
+
+    <!-- Welcome -->
+    <div class="box">
+      <div class="box-header">
+        <h2>welcome to njorda.net</h2>
+      </div>
+      <div class="box-body">
+        <p>
+          You’ve reached my quiet corner of the web: no dark patterns, no algorithms, no infinite scroll—just thoughtful notes, projects, and things I enjoy.
+        </p>
+        <p>You’ll find my writing, experiments, and various obsessions split across a couple of places:</p>
+        <ul>
+          <li>
+            <b>Blog:</b> long-form posts live in
+            <a href="/blog">Njorda&rsquo;s Notebook</a>
+          </li>
+          <li>
+            <b>Bluesky:</b> stray thoughts, links, and whatever else at 
+            <a href="https://bsky.app/profile/njorda.net" target="_blank">bsky.app/profile/njorda.net</a>
+          </li>
+        </ul>
+        <p>
+          Head over to the <a href="/about.html">about page</a> to see what I’m into and what this place is for.
+        </p>
+      </div>
+    </div>
+
+    <!-- Recent from Njorda's Notebook -->
+    <div class="box">
+      <div class="box-header recent-posts-header">
+        <h2>recent from njorda's notebook</h2>
+        <a href="/blog" class="recent-posts-all">all entries &rarr;</a>
+      </div>
+      <div class="box-body">
+        <ul id="recentPostsList" class="recent-posts-list">
+          <li class="recent-post-fallback">
+            Read recent essays &amp; field notes in <a href="/blog">Njorda&rsquo;s Notebook &rarr;</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="box">
+      <div class="box-header">
+        <h2>quick links</h2>
+      </div>
+      <div class="box-body">
+        <ul class="quick-links-list">
+          <li><span class="link-arrow">&rarr;</span> <a href="/about.html">about</a></li>
+          <li><span class="link-arrow">&rarr;</span> <a href="/tech.html">tech &amp; gear setup</a></li>
+          <li><span class="link-arrow">&rarr;</span> <a href="/gallery.html">photo gallery</a></li>
+          <li><span class="link-arrow">&rarr;</span> <a href="/blog">Njorda&rsquo;s Notebook</a></li>
+          <li><span class="link-arrow">&rarr;</span> <a href="https://bsky.app/profile/njorda.net" target="_blank">bluesky ↗</a></li>
+          <li><span class="link-arrow">&rarr;</span> <a href="https://www.linkedin.com/in/jordannicholas/" target="_blank">linkedin ↗</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Under Construction -->
+    <div class="under-construction">
+      [ FIELD STATION ] Ann Arbor, MI &bull; 🍂 Autumn &bull; Personal Notebook &bull; Maintained by Nick
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      &copy; <script>document.write(new Date().getFullYear());</script> njorda.net &bull; personal notebook
+      <a href="/blog/admin" class="footer-admin-link" title="Author sign in" aria-label="Author sign in">✎</a>
+    </div>
+
+  </div>
+
+  <script>
+    (function() {
+      var listEl = document.getElementById('recentPostsList');
+      if (!listEl) return;
+
+      function formatStamp(post) {
+        if (post.pub_year && post.pub_month && post.pub_day) {
+          var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          var mIdx = parseInt(post.pub_month, 10) - 1;
+          var dNum = parseInt(post.pub_day, 10);
+          if (mIdx >= 0 && mIdx < 12 && !isNaN(dNum)) {
+            return months[mIdx] + ' ' + dNum + ', ' + post.pub_year;
+          }
+        }
+        if (post.published_at) {
+          var dt = new Date(post.published_at);
+          if (!isNaN(dt.getTime())) {
+            return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+          }
+        }
+        return '';
+      }
+
+      function buildPostUrl(post) {
+        if (post.url && typeof post.url === 'string' && post.url.indexOf('/') === 0) {
+          return post.url;
+        }
+        if (post.pub_year && post.pub_month && post.pub_day && post.slug) {
+          return '/blog/' + encodeURIComponent(post.pub_year) + '/' + encodeURIComponent(post.pub_month) + '/' + encodeURIComponent(post.pub_day) + '/' + encodeURIComponent(post.slug);
+        }
+        return '/blog';
+      }
+
+      function showFallback() {
+        listEl.innerHTML = '';
+        var li = document.createElement('li');
+        li.className = 'recent-post-fallback';
+        li.appendChild(document.createTextNode('Explore essays, field notes, and devlogs in '));
+        var link = document.createElement('a');
+        link.href = '/blog';
+        link.textContent = "Njorda's Notebook →";
+        li.appendChild(link);
+        listEl.appendChild(li);
+      }
+
+      function loadRecentPosts() {
+        fetch('/api/posts/recent?limit=3', { cache: 'no-store', headers: { Accept: 'application/json' } })
+          .then(function(res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res.json();
+          })
+          .then(function(data) {
+            var posts = Array.isArray(data) ? data : (data && Array.isArray(data.posts) ? data.posts : []);
+            if (!posts.length) {
+              showFallback();
+              return;
+            }
+            listEl.innerHTML = '';
+            posts.slice(0, 3).forEach(function(post) {
+              var li = document.createElement('li');
+              li.className = 'recent-post-item';
+
+              var meta = document.createElement('div');
+              meta.className = 'recent-post-meta';
+
+              var dateText = formatStamp(post);
+              if (dateText) {
+                var timeEl = document.createElement('span');
+                timeEl.textContent = dateText;
+                meta.appendChild(timeEl);
+              }
+
+              if (post.tag_name || post.tag_slug) {
+                var tagEl = document.createElement('span');
+                tagEl.className = 'recent-post-tag';
+                tagEl.textContent = post.tag_name || post.tag_slug;
+                meta.appendChild(tagEl);
+              }
+
+              if (post.reading_time_min) {
+                var rtEl = document.createElement('span');
+                rtEl.textContent = post.reading_time_min + ' min read';
+                meta.appendChild(rtEl);
+              }
+
+              var titleLink = document.createElement('a');
+              titleLink.className = 'recent-post-title';
+              titleLink.href = buildPostUrl(post);
+              titleLink.textContent = post.title || 'Untitled entry';
+
+              li.appendChild(meta);
+              li.appendChild(titleLink);
+
+              var blurb = post.subtitle || post.excerpt;
+              if (blurb) {
+                var p = document.createElement('p');
+                p.className = 'recent-post-excerpt';
+                p.textContent = blurb;
+                li.appendChild(p);
+              }
+
+              listEl.appendChild(li);
+            });
+          })
+          .catch(showFallback);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', loadRecentPosts);
+      } else {
+        loadRecentPosts();
+      }
+
+      window.addEventListener('pageshow', function(event) {
+        if (event && event.persisted) {
+          loadRecentPosts();
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>

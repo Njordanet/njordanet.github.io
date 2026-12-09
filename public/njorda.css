@@ -4,7 +4,7 @@
    typewriter body text & cursive handwritten masthead.
    ========================================================================== */
 
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Space+Grotesk:wght@600;700&display=swap');
 
 :root {
   --bg-canvas: #EAE2D5;           /* Light natural clay */
@@ -31,6 +31,7 @@
   --font-masthead: 'Caveat', cursive;
   --font-typewriter: 'Courier Prime', 'Courier New', Courier, monospace;
   --font-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
 }
 
 :root[data-theme="dark"] {
@@ -804,4 +805,141 @@ nav a.active {
 .lightbox-next {
   right: 14px;
 }
+
+/* Discreet Footer Author Quill Link */
+.footer-admin-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  opacity: 0.55;
+  text-decoration: none;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 6px;
+  margin: 0 0 0 6px;
+  border-radius: 6px;
+  vertical-align: middle;
+  transition: opacity 0.18s ease, color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.footer-admin-link:hover {
+  opacity: 1;
+  color: var(--accent-olive);
+  background-color: var(--link-hover-bg);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+/* Homepage Recent Notebook Entries */
+.recent-posts-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.recent-posts-all {
+  font-family: var(--font-typewriter);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent-olive);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.recent-posts-all:hover {
+  text-decoration: underline;
+}
+
+.recent-posts-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.recent-post-item {
+  margin: 0;
+  padding: 12px 14px;
+  background-color: rgba(223, 213, 197, 0.2);
+  border: 1px solid var(--border-soft);
+  border-left: 3px solid var(--accent-olive);
+  border-radius: 10px;
+  transition: transform 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root[data-theme="dark"] .recent-post-item {
+  background-color: rgba(33, 36, 28, 0.72);
+}
+
+.recent-post-item:hover {
+  background-color: rgba(223, 213, 197, 0.38);
+  border-left-color: var(--accent-brown);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(45, 35, 25, 0.05);
+}
+
+:root[data-theme="dark"] .recent-post-item:hover {
+  background-color: rgba(45, 50, 39, 0.9);
+}
+
+.recent-post-meta {
+  font-family: var(--font-typewriter);
+  font-size: 11.5px;
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.recent-post-tag {
+  font-family: var(--font-typewriter);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent-olive);
+  background-color: var(--badge-bg);
+  border: 1px solid rgba(78, 99, 57, 0.18);
+  border-radius: 9999px;
+  padding: 1px 8px;
+}
+
+.recent-post-title {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-main);
+  text-decoration: none;
+  padding: 0;
+  margin: 0;
+}
+
+.recent-post-title:hover {
+  color: var(--accent-olive);
+  background-color: transparent;
+  text-decoration: underline;
+}
+
+.recent-post-excerpt {
+  margin: 5px 0 0;
+  font-family: var(--font-serif);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.recent-post-fallback {
+  margin: 0;
+  font-family: var(--font-typewriter);
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
 

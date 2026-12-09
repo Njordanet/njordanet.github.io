@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "njorda-net",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-09",
+  "compatibility_flags": ["nodejs_compat"],
+  "routes": [
+    { "pattern": "njorda.net", "custom_domain": true },
+    { "pattern": "www.njorda.net", "custom_domain": true }
+  ],
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.05 }
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/blog", "/blog/*", "/api/*", "/media/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "njorda-notebook-db",
+      "database_id": "f700d94d-bd28-4df7-81bd-a684f666294b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "njorda-notebook-media"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 9 * * 1"]
+  },
+  "vars": {
+    "SITE_ORIGIN": "https://njorda.net",
+    "NEWSLETTER_FROM": "Njorda's Notebook <notebook@njorda.net>",
+    "APPLE_ALLOWED_EMAILS": "nearofseven@gmail.com,nick@njorda.net,email@njorda.net,*@njorda.net"
+  }
+}

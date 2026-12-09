@@ -17,6 +17,7 @@ import urllib.parse
 
 # Import add_photo logic from scripts/add_photo.py
 REPO_ROOT = Path(__file__).resolve().parent.parent
+PUBLIC_DIR = REPO_ROOT / "public"
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import add_photo as ap
 
@@ -330,7 +331,7 @@ class GalleryHandler(BaseHTTPRequestHandler):
             return
 
         # Serve static site files (CSS, images, gallery.html)
-        file_path = REPO_ROOT / path.lstrip("/")
+        file_path = PUBLIC_DIR / path.lstrip("/")
         if file_path.is_file():
             content_type = "text/plain"
             if file_path.suffix == ".html":

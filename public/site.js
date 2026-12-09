@@ -18,6 +18,7 @@
       themeBtn.setAttribute('title', label);
       themeBtn.setAttribute('aria-label', label);
     }
+    window.dispatchEvent(new CustomEvent('njorda:theme-change', { detail: { theme } }));
   }
 
   function initTheme() {
@@ -56,7 +57,8 @@
       if (!linkPath || linkPath === '') linkPath = '/';
 
       const isMatch = (currentPath === '/' && linkPath === '/') ||
-                      (currentPath !== '/' && linkPath === currentPath);
+                      (currentPath !== '/' && linkPath === currentPath) ||
+                      (linkPath === '/blog' && (currentPath === '/blog' || currentPath.startsWith('/blog/')));
 
       if (isMatch) {
         link.classList.remove('active');
@@ -106,5 +108,15 @@
   }
 
   // Run on pageshow (ensures it replays every time on back/forward navigation or refresh)
-  window.addEventListener('pageshow', initPage);
+  window.addEventListener('pageshow', function(event) {
+    if (
+      event &&
+      event.persisted &&
+      (window.location.pathname === '/blog' || window.location.pathname.startsWith('/blog/'))
+    ) {
+      window.location.reload();
+      return;
+    }
+    initPage();
+  });
 })();

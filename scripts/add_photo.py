@@ -14,11 +14,12 @@ from pathlib import Path
 from PIL import Image, ImageOps, ExifTags
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-PHOTOS_DIR = REPO_ROOT / "photos"
+PUBLIC_DIR = REPO_ROOT / "public"
+PHOTOS_DIR = PUBLIC_DIR / "photos"
 FULL_DIR = PHOTOS_DIR / "full"
 THUMB_DIR = PHOTOS_DIR / "thumbs"
 JSON_FILE = PHOTOS_DIR / "photos.json"
-GALLERY_HTML = REPO_ROOT / "gallery.html"
+GALLERY_HTML = PUBLIC_DIR / "gallery.html"
 
 MAX_FULL_SIZE = 2048
 MAX_THUMB_SIZE = 650
@@ -486,7 +487,7 @@ def add_photo(image_path: Path, location: str = None, camera: str = None,
 
     if push:
         print("\nCommitting and pushing to GitHub...")
-        subprocess.run(["git", "add", "photos/", "gallery.html"], cwd=REPO_ROOT, check=True)
+        subprocess.run(["git", "add", "public/photos/", "public/gallery.html"], cwd=REPO_ROOT, check=True)
         subprocess.run(["git", "commit", "-m", f"Add photo from {location} to gallery"], cwd=REPO_ROOT, check=True)
         subprocess.run(["git", "push", "origin", "main"], cwd=REPO_ROOT, check=True)
         print("Done! Changes are live on GitHub.")

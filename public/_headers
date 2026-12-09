@@ -1,0 +1,36 @@
+/*
+  Cache-Control: no-cache, must-revalidate
+  CDN-Cache-Control: no-store
+
+/*.html
+  Cache-Control: no-cache, no-store, must-revalidate
+  CDN-Cache-Control: no-store
+
+/njorda.css
+  Cache-Control: no-cache, must-revalidate
+  CDN-Cache-Control: no-store
+
+/blog.css
+  Cache-Control: no-cache, must-revalidate
+  CDN-Cache-Control: no-store
+
+/site.js
+  Cache-Control: no-cache, must-revalidate
+  CDN-Cache-Control: no-store
+
+/blog-client.js
+  Cache-Control: no-cache, must-revalidate
+  CDN-Cache-Control: no-store
+
+/photos/photos.json
+  Cache-Control: no-cache, must-revalidate
+  CDN-Cache-Control: no-store
+
+/assets/admin/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/photos/full/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/photos/thumbs/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400

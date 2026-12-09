@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Studio – Njorda's Notebook</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('njorda_theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/njorda.css?v=8" />
+  <link rel="stylesheet" href="/blog.css?v=1" />
+</head>
+<body class="nb-admin-body">
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>
