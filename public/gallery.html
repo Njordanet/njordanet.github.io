@@ -9,7 +9,10 @@
   <meta http-equiv="Expires" content="0">
   <script>(function(){const t=localStorage.getItem('njorda_theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="/njorda.css?v=8">
-  <script src="/site.js?v=7" defer></script>
+  <meta name="njorda-ga-id" content="G-LTY5BEN81W">
+  <meta name="njorda-ga-gateway" content="/metrics">
+  <script src="/site.js?v=8" defer></script>
+  <script src="/analytics.js?v=1" defer></script>
 </head>
 <body class="gallery-page">
 
@@ -354,7 +357,7 @@
         return dateStr;
       }
 
-      function openLightbox(index) {
+      function openLightbox(index, trigger) {
         if (index < 0 || index >= galleryData.length) return;
         currentIndex = index;
         const item = galleryData[index];
@@ -375,6 +378,15 @@
         lightbox.classList.add('active');
         lightbox.setAttribute('aria-hidden', 'false');
         document.body.style.overflow = 'hidden';
+
+        if (typeof window.njordaTrack === 'function') {
+          window.njordaTrack('gallery_photo_view', {
+            photo_id: item.id,
+            photo_location: item.location,
+            photo_index: index + 1,
+            action_location: trigger || 'click'
+          });
+        }
       }
 
       function closeLightbox() {
@@ -384,28 +396,28 @@
         document.body.style.overflow = '';
       }
 
-      function showPrev() {
+      function showPrev(trigger) {
         if (galleryData.length <= 1) return;
         const next = (currentIndex - 1 + galleryData.length) % galleryData.length;
-        openLightbox(next);
+        openLightbox(next, trigger || 'prev');
       }
 
-      function showNext() {
+      function showNext(trigger) {
         if (galleryData.length <= 1) return;
         const next = (currentIndex + 1) % galleryData.length;
-        openLightbox(next);
+        openLightbox(next, trigger || 'next');
       }
 
       document.querySelectorAll('.gallery-card').forEach(card => {
         card.addEventListener('click', () => {
           const idx = parseInt(card.getAttribute('data-index'), 10);
-          openLightbox(idx);
+          openLightbox(idx, 'click');
         });
       });
 
       closeBtn.addEventListener('click', closeLightbox);
-      prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showPrev(); });
-      nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showNext(); });
+      prevBtn.addEventListener('click', (e) => { e.stopPropagation(); showPrev('prev'); });
+      nextBtn.addEventListener('click', (e) => { e.stopPropagation(); showNext('next'); });
 
       lightbox.addEventListener('click', (e) => {
         if (e.target === lightbox) closeLightbox();
@@ -423,16 +435,16 @@
         const diffX = e.changedTouches[0].screenX - touchStartX;
         const diffY = e.changedTouches[0].screenY - touchStartY;
         if (Math.abs(diffX) > 45 && Math.abs(diffX) > Math.abs(diffY)) {
-          if (diffX < 0) showNext();
-          else showPrev();
+          if (diffX < 0) showNext('swipe');
+          else showPrev('swipe');
         }
       }, { passive: true });
 
       document.addEventListener('keydown', (e) => {
         if (!lightbox.classList.contains('active')) return;
         if (e.key === 'Escape') closeLightbox();
-        else if (e.key === 'ArrowLeft') showPrev();
-        else if (e.key === 'ArrowRight') showNext();
+        else if (e.key === 'ArrowLeft') showPrev('keyboard');
+        else if (e.key === 'ArrowRight') showNext('keyboard');
       });
     })();
   </script>

@@ -38,6 +38,8 @@
   "vars": {
     "SITE_ORIGIN": "https://njorda.net",
     "NEWSLETTER_FROM": "Njorda's Notebook <notebook@njorda.net>",
-    "APPLE_ALLOWED_EMAILS": "nearofseven@gmail.com,nick@njorda.net,email@njorda.net,*@njorda.net"
+    "APPLE_ALLOWED_EMAILS": "nearofseven@gmail.com,nick@njorda.net,email@njorda.net,*@njorda.net",
+    "GA_MEASUREMENT_ID": "G-LTY5BEN81W",
+    "GA_GATEWAY_PATH": "/metrics"
   }
 }

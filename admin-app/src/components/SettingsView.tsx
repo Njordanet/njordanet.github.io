@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  BarChart3,
   CheckCircle2,
   ExternalLink,
   KeyRound,
@@ -39,6 +40,27 @@ export function SettingsView({
     ok: boolean;
     text: string;
   } | null>(null);
+  const [internalExcluded, setInternalExcluded] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('njorda_internal_traffic') === '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleToggleInternalTraffic = () => {
+    const next = !internalExcluded;
+    try {
+      if (next) {
+        window.localStorage.setItem('njorda_internal_traffic', '1');
+      } else {
+        window.localStorage.removeItem('njorda_internal_traffic');
+      }
+    } catch {
+      // Ignore storage errors
+    }
+    setInternalExcluded(next);
+  };
 
   useEffect(() => {
     setForm(settings);
@@ -412,6 +434,48 @@ export function SettingsView({
                     enable OAuth.
                   </span>
                 )}
+              </div>
+            </div>
+
+            {/* Google Analytics 4 */}
+            <div className="nb-integration-card">
+              <div className="nb-integration-head">
+                <span className="nb-integration-title">
+                  <BarChart3 size={16} /> Google Analytics 4
+                </span>
+                <span
+                  className={`nb-integration-pill ${
+                    integrations?.analytics?.configured ? 'is-ok' : 'is-warn'
+                  }`}
+                >
+                  {integrations?.analytics?.configured ? (
+                    <>
+                      <CheckCircle2 size={12} /> {integrations.analytics.measurementId}
+                    </>
+                  ) : (
+                    <>
+                      <XCircle size={12} /> Not configured
+                    </>
+                  )}
+                </span>
+              </div>
+              <p className="nb-integration-desc">
+                First-party proxy via Cloudflare Google Tag Gateway (
+                <code>{integrations?.analytics?.gatewayPath || '/metrics'}</code>). Excludes{' '}
+                <code>/blog/admin</code>, previews, and <code>/plex.html</code>.
+              </p>
+              <div className="nb-integration-actions">
+                <button
+                  type="button"
+                  className="nb-btn-secondary nb-cms-btn-xs"
+                  onClick={handleToggleInternalTraffic}
+                >
+                  <span>
+                    {internalExcluded
+                      ? 'Internal Traffic Excluded (This Browser)'
+                      : 'Exclude This Browser as Internal'}
+                  </span>
+                </button>
               </div>
             </div>
           </div>

@@ -28,7 +28,7 @@ import {
   updateTag,
   upsertSettings,
 } from '../db';
-import { getSecret, getSiteOrigin, isHttpsRequest, logEvent } from '../env';
+import { getAnalyticsConfig, getSecret, getSiteOrigin, isHttpsRequest, logEvent } from '../env';
 import { testBlueskyConnection, postToBluesky } from '../services/bluesky';
 import {
   sendPostBroadcast,
@@ -664,6 +664,8 @@ adminRoutes.get('/integrations/status', async (c) => {
     resendConfigured && getSecret(c.env, 'RESEND_AUDIENCE_ID')
   );
 
+  const analytics = getAnalyticsConfig(c.env);
+
   return c.json({
     appleConfigured: isAppleAuthConfigured(c.env),
     devAuthBypass: c.env.DEV_AUTH_BYPASS === 'true',
@@ -675,6 +677,11 @@ adminRoutes.get('/integrations/status', async (c) => {
     threadsConnected: Boolean(threadsEnc && threadsUserId),
     threadsUsername,
     threadsTokenExpiresAt: threadsExpiresAt,
+    analytics: {
+      configured: Boolean(analytics.measurementId),
+      measurementId: analytics.measurementId || null,
+      gatewayPath: analytics.gatewayPath,
+    },
   });
 });
 

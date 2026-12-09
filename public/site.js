@@ -8,7 +8,8 @@
     return 'light';
   }
 
-  function applyTheme(theme) {
+  function applyTheme(theme, options) {
+    const prev = document.documentElement.getAttribute('data-theme') || getActiveTheme();
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('njorda_theme', theme);
     const themeBtn = document.getElementById('themeToggle');
@@ -18,7 +19,13 @@
       themeBtn.setAttribute('title', label);
       themeBtn.setAttribute('aria-label', label);
     }
-    window.dispatchEvent(new CustomEvent('njorda:theme-change', { detail: { theme } }));
+    window.dispatchEvent(new CustomEvent('njorda:theme-change', {
+      detail: {
+        theme,
+        fromTheme: prev,
+        userInitiated: Boolean(options && options.userInitiated)
+      }
+    }));
   }
 
   function initTheme() {
@@ -34,7 +41,7 @@
       themeBtn.onclick = function() {
         const current = getActiveTheme();
         const next = current === 'dark' ? 'light' : 'dark';
-        applyTheme(next);
+        applyTheme(next, { userInitiated: true });
       };
     }
   }

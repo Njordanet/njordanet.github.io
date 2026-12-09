@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.1.0 — 2026-12-09
+
+### Highlights
+- **Google Analytics 4 via First-Party Cloudflare Gateway**: Added GA4 (`G-LTY5BEN81W`) served through Cloudflare Google Tag Gateway (`/metrics`) for resilient, first-party measurement without third-party script requests.
+- **Full Blog Engagement Tracking**: Added post-level tracking (`blog_post_view`, article-scoped `blog_read_progress` at 25/50/75/100%, engaged `blog_read_complete`, `share` for Bluesky/Threads/email/copy link, `code_copy`, `blog_image_open`, `blog_footnote_click`, `blog_related_click`, and Giscus comments visibility/interaction).
+- **Discovery, Newsletter & Site-Wide Actions**: Added debounced blog `search`, `blog_tag_filter`, `blog_post_click` (index & homepage recent posts), `sign_up` / `newsletter_confirm` / `newsletter_unsubscribe`, `rss_click`, `gallery_photo_view`, `theme_toggle`, `nav_click`, and `outbound_click`.
+- **Privacy Exclusions & Owner Traffic Filtering**: Strictly excluded `/blog/admin`, post previews, and `/plex.html` from analytics, stripped emails/PII from event parameters, and added automatic owner internal-traffic tagging (`traffic_type: "internal"`) with a browser toggle in `/blog/admin` Settings.
+
 ## v2.0.0 — 2026-12-09
 
 ### Highlights

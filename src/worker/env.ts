@@ -11,9 +11,25 @@ export interface RuntimeSecrets {
   BLUESKY_APP_PASSWORD?: string;
   THREADS_APP_ID?: string;
   THREADS_APP_SECRET?: string;
+  GA_MEASUREMENT_ID?: string;
+  GA_GATEWAY_PATH?: string;
+}
+
+export interface AnalyticsConfig {
+  measurementId: string;
+  gatewayPath: string;
 }
 
 export type WorkerEnv = Env & RuntimeSecrets;
+
+export function getAnalyticsConfig(env: Env): AnalyticsConfig {
+  const rawId = (env as WorkerEnv).GA_MEASUREMENT_ID;
+  const rawPath = (env as WorkerEnv).GA_GATEWAY_PATH;
+  const measurementId = typeof rawId === 'string' ? rawId.trim() : '';
+  const gatewayRaw = typeof rawPath === 'string' && rawPath.trim().length > 0 ? rawPath.trim() : '/metrics';
+  const gatewayPath = gatewayRaw.startsWith('/') ? gatewayRaw.replace(/\/+$/, '') : `/${gatewayRaw.replace(/\/+$/, '')}`;
+  return { measurementId, gatewayPath: gatewayPath || '/metrics' };
+}
 
 export function getSecret(env: Env, key: keyof RuntimeSecrets): string | undefined {
   const value = (env as WorkerEnv)[key];

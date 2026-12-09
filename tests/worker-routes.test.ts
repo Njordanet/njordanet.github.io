@@ -214,6 +214,8 @@ describe('worker routes integration', () => {
       SESSION_SECRET: TEST_SECRET,
       SITE_ORIGIN: 'http://localhost:8787',
       APPLE_ALLOWED_EMAILS: 'nearofseven@gmail.com,nick@njorda.net,email@njorda.net,*@njorda.net',
+      GA_MEASUREMENT_ID: 'G-LTY5BEN81W',
+      GA_GATEWAY_PATH: '/metrics',
     };
   });
 

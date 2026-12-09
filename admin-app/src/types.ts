@@ -153,6 +153,11 @@ export interface IntegrationsStatus {
   threadsConnected: boolean;
   threadsUsername: string | null;
   threadsTokenExpiresAt: string | null;
+  analytics?: {
+    configured: boolean;
+    measurementId: string | null;
+    gatewayPath: string;
+  };
 }
 
 export interface GalleryItem {

@@ -10,7 +10,10 @@
   <script>(function(){const t=localStorage.getItem('njorda_theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="/njorda.css?v=8">
   <link rel="alternate" type="application/rss+xml" title="Njorda's Notebook RSS" href="/blog/rss.xml">
-  <script src="/site.js?v=7" defer></script>
+  <meta name="njorda-ga-id" content="G-LTY5BEN81W">
+  <meta name="njorda-ga-gateway" content="/metrics">
+  <script src="/site.js?v=8" defer></script>
+  <script src="/analytics.js?v=1" defer></script>
 </head>
 <body>
 
@@ -178,7 +181,7 @@
               return;
             }
             listEl.innerHTML = '';
-            posts.slice(0, 3).forEach(function(post) {
+            posts.slice(0, 3).forEach(function(post, idx) {
               var li = document.createElement('li');
               li.className = 'recent-post-item';
 
@@ -209,6 +212,9 @@
               titleLink.className = 'recent-post-title';
               titleLink.href = buildPostUrl(post);
               titleLink.textContent = post.title || 'Untitled entry';
+              if (post.slug) titleLink.setAttribute('data-post-slug', post.slug);
+              if (post.tag_name || post.tag_slug) titleLink.setAttribute('data-post-tag', post.tag_name || post.tag_slug);
+              titleLink.setAttribute('data-position', String(idx + 1));
 
               li.appendChild(meta);
               li.appendChild(titleLink);

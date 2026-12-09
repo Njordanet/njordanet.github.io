@@ -30,6 +30,19 @@ const DEFAULT_NOTEBOOK_SETTINGS: NotebookSettings = {
 const THEME_INIT_SCRIPT =
   `<script>(function(){try{var t=localStorage.getItem('njorda_theme');if(t)document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>`;
 
+export interface PageAnalyticsConfig {
+  measurementId: string;
+  gatewayPath: string;
+  internalTraffic?: boolean;
+}
+
+function safeJsonForScript(data: unknown): string {
+  return JSON.stringify(data)
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026');
+}
+
 function normalizeOrigin(siteOrigin: string): string {
   return (siteOrigin || 'https://njorda.net').replace(/\/+$/, '');
 }
@@ -188,13 +201,24 @@ function renderPageShell(options: {
   bodyHtml: string;
   statusLine?: string;
   includeBlogClient?: boolean;
+  analytics?: {
+    measurementId: string;
+    gatewayPath: string;
+    pageContext: Record<string, unknown>;
+  } | null;
 }): string {
   const notebookTitle = options.settings.notebook_title || "Njorda's Notebook";
   const statusBar = options.statusLine
     ? `    <div class="under-construction">${options.statusLine}</div>\n`
     : '';
   const clientScript = options.includeBlogClient !== false
-    ? `  <script src="/blog-client.js?v=1" defer></script>\n`
+    ? `  <script src="/blog-client.js?v=2" defer></script>\n`
+    : '';
+  const analyticsTags = options.analytics && options.analytics.measurementId
+    ? `  <meta name="njorda-ga-id" content="${escapeHtml(options.analytics.measurementId)}">\n` +
+      `  <meta name="njorda-ga-gateway" content="${escapeHtml(options.analytics.gatewayPath)}">\n` +
+      `  <script id="njorda-page-context" type="application/json">${safeJsonForScript(options.analytics.pageContext)}</script>\n` +
+      `  <script src="/analytics.js?v=1" defer></script>\n`
     : '';
 
   return `<!DOCTYPE html>
@@ -209,8 +233,8 @@ function renderPageShell(options: {
   ${THEME_INIT_SCRIPT}
   <link rel="stylesheet" href="/njorda.css?v=8">
   <link rel="stylesheet" href="/blog.css?v=1">
-  <script src="/site.js?v=7" defer></script>
-${clientScript}${options.headExtra || ''}</head>
+  <script src="/site.js?v=8" defer></script>
+${clientScript}${analyticsTags}${options.headExtra || ''}</head>
 <body>
   <div class="page">
 ${renderMasthead(options.settings)}
@@ -236,6 +260,7 @@ export function renderBlogIndexPage(params: {
   searchQuery?: string;
   isAdmin?: boolean;
   siteOrigin: string;
+  analyticsConfig?: PageAnalyticsConfig | null;
 }): string {
   const {
     settings,
@@ -248,6 +273,7 @@ export function renderBlogIndexPage(params: {
     searchQuery,
     isAdmin = false,
     siteOrigin,
+    analyticsConfig = null,
   } = params;
   const origin = normalizeOrigin(siteOrigin);
   const notebookTitle = settings.notebook_title || "Njorda's Notebook";
@@ -322,7 +348,7 @@ export function renderBlogIndexPage(params: {
   const postsHtml = posts.length === 0
     ? `    <div class="nb-empty-state">No entries match this view yet. <a href="/blog">Browse all entries &rarr;</a></div>`
     : posts
-        .map((post) => {
+        .map((post, idx) => {
           const postUrl = getPostPath(post);
           const dateLabel = formatPostDate(post);
           const tagName = resolveTagName(post, tags);
@@ -346,7 +372,7 @@ export function renderBlogIndexPage(params: {
             <span>${post.reading_time_min || 1} min read</span>
             ${draftBadge}
           </div>
-          <h3 class="nb-post-title"><a href="${escapeHtml(postUrl)}">${escapeHtml(post.title)}</a></h3>
+          <h3 class="nb-post-title"><a href="${escapeHtml(postUrl)}" data-post-slug="${escapeHtml(post.slug)}" data-post-tag="${escapeHtml(tagName)}" data-position="${idx + 1}">${escapeHtml(post.title)}</a></h3>
           ${excerpt ? `<p class="nb-post-excerpt">${escapeHtml(excerpt)}</p>` : ''}
         </div>
         ${thumbHtml}
@@ -393,6 +419,19 @@ ${renderSubscribeCard()}`;
     bodyHtml,
     statusLine,
     includeBlogClient: true,
+    analytics: analyticsConfig?.measurementId
+      ? {
+          measurementId: analyticsConfig.measurementId,
+          gatewayPath: analyticsConfig.gatewayPath,
+          pageContext: {
+            pageType: activeTag ? 'blog_tag' : archiveFilter ? 'blog_archive' : 'blog_index',
+            contentGroup: 'Blog Index',
+            tagSlug: activeTag?.slug || undefined,
+            tagName: activeTag?.name || undefined,
+            internalTraffic: Boolean(analyticsConfig.internalTraffic),
+          },
+        }
+      : null,
   });
 }
 
@@ -407,6 +446,7 @@ export function renderPostPage(params: {
   isPreview?: boolean;
   htmlBody?: string;
   siteOrigin: string;
+  analyticsConfig?: PageAnalyticsConfig | null;
 }): string {
   const {
     settings,
@@ -419,6 +459,7 @@ export function renderPostPage(params: {
     isPreview = false,
     htmlBody,
     siteOrigin,
+    analyticsConfig = null,
   } = params;
   const origin = normalizeOrigin(siteOrigin);
   const notebookTitle = settings.notebook_title || "Njorda's Notebook";
@@ -621,6 +662,10 @@ ${renderSubscribeCard()}
 
 ${adjacentHtml}${relatedHtml}${giscusHtml}`;
 
+  const publishedDate = post.pub_year && post.pub_month && post.pub_day
+    ? `${post.pub_year}-${post.pub_month}-${post.pub_day}`
+    : (post.published_at || post.created_at || '').slice(0, 10);
+
   return renderPageShell({
     title: `${post.title} – ${notebookTitle}`,
     description: metaDesc,
@@ -629,6 +674,25 @@ ${adjacentHtml}${relatedHtml}${giscusHtml}`;
     settings,
     bodyHtml,
     includeBlogClient: true,
+    analytics: !isPreview && analyticsConfig?.measurementId
+      ? {
+          measurementId: analyticsConfig.measurementId,
+          gatewayPath: analyticsConfig.gatewayPath,
+          pageContext: {
+            pageType: 'blog_post',
+            contentGroup: 'Blog Post',
+            post_slug: post.slug,
+            post_title: post.title,
+            post_tag: tagName,
+            post_tag_slug: tagSlug,
+            published_date: publishedDate,
+            word_count: post.word_count,
+            reading_time_min: post.reading_time_min || 1,
+            has_cover_image: Boolean(post.cover_image_url),
+            internalTraffic: Boolean(analyticsConfig.internalTraffic),
+          },
+        }
+      : null,
   });
 }
 
@@ -688,8 +752,19 @@ export function renderNewsletterStatusPage(params: {
   message: string;
   isError?: boolean;
   ok?: boolean;
+  newsletterAction?: 'confirm' | 'unsubscribe' | 'not_found';
+  analyticsConfig?: PageAnalyticsConfig | null;
 }): string {
-  const { settings, title, heading, message, isError, ok } = params;
+  const {
+    settings,
+    title,
+    heading,
+    message,
+    isError,
+    ok,
+    newsletterAction = 'not_found',
+    analyticsConfig = null,
+  } = params;
   const notebookTitle = settings.notebook_title || "Njorda's Notebook";
   const resolvedError = isError ?? (ok !== undefined ? !ok : false);
   const resolvedHeading = heading || title;
@@ -708,6 +783,13 @@ export function renderNewsletterStatusPage(params: {
       </div>
     </div>`;
 
+  const pageType =
+    newsletterAction === 'confirm'
+      ? 'newsletter_confirm'
+      : newsletterAction === 'unsubscribe'
+        ? 'newsletter_unsubscribe'
+        : 'not_found';
+
   return renderPageShell({
     title: `${title} – ${notebookTitle}`,
     description: message,
@@ -716,6 +798,18 @@ export function renderNewsletterStatusPage(params: {
     settings,
     bodyHtml,
     includeBlogClient: false,
+    analytics: analyticsConfig?.measurementId
+      ? {
+          measurementId: analyticsConfig.measurementId,
+          gatewayPath: analyticsConfig.gatewayPath,
+          pageContext: {
+            pageType,
+            contentGroup: newsletterAction === 'not_found' ? 'Blog' : 'Newsletter',
+            newsletterOk: Boolean(ok),
+            internalTraffic: Boolean(analyticsConfig.internalTraffic),
+          },
+        }
+      : null,
   });
 }
 
@@ -778,6 +872,7 @@ export function renderAdminLoginPage(params: {
     settings,
     bodyHtml,
     includeBlogClient: true,
+    analytics: null,
   });
 }
 
@@ -808,6 +903,7 @@ export function renderAdminAppShell(params: {
   <meta name="robots" content="noindex, nofollow">
   <title>Studio – ${escapeHtml(notebookTitle)}</title>
   ${THEME_INIT_SCRIPT}
+  <script>(function(){try{localStorage.setItem('njorda_internal_traffic','1');}catch(e){}})();</script>
   <link rel="stylesheet" href="/njorda.css?v=8">
   <link rel="stylesheet" href="/blog.css?v=1">
 ${safeCss ? `  <link rel="stylesheet" href="${escapeHtml(safeCss)}">\n` : ''}</head>
